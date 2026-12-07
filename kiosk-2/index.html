@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Маршрут от киоска №2 · Великий Устюг</title>
+<style>body{margin:0;background:#f8f3ee;color:#241f20;font:1rem/1.5 system-ui,sans-serif}main{max-width:38rem;margin:10vh auto;padding:1.5rem}h1{line-height:1.2}a{display:inline-block;background:#881633;color:#fff;border-radius:.5rem;padding:.65rem 1rem}a:focus-visible{outline:3px solid #201b1a;outline-offset:3px}a[hidden]{display:none}</style></head>
+<body><main><p>Великий Устюг</p><h1>Маршрут от киоска №2</h1><p id="status" role="status">PDF готовится. Откройте эту же ссылку позже: новый QR-код не понадобится.</p><a id="pdf" hidden>Скачать маршрут (PDF)</a><noscript><p>Для проверки готовности PDF включите JavaScript.</p></noscript></main>
+<script>
+(async () => {
+  const ids = new URLSearchParams(location.search).getAll('place');
+  const raw = ids.length === 1 ? ids[0] : '';
+  const id = /^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|dymkovo-poloskalki|zaton-pier)$/i.test(raw) ? raw.toLowerCase() : '';
+  const status = document.getElementById('status');
+  if (!id) { status.textContent = 'Не удалось прочитать номер маршрута. Отсканируйте QR-код на киоске №2 ещё раз.'; return; }
+  try {
+    const response = await fetch('./manifest.json', { cache: 'no-store', credentials: 'same-origin', redirect: 'error' });
+    if (!response.ok) return;
+    const manifest = await response.json();
+    const relative = 'p/' + id + '/card.pdf';
+    if (manifest.version !== 1 || !manifest.places || !Object.hasOwn(manifest.places, id) || manifest.places[id] !== relative) return;
+    const link = document.getElementById('pdf');
+    link.href = './' + relative;
+    link.setAttribute('download', 'маршрут-киоск-2.pdf');
+    link.hidden = false;
+    status.textContent = 'Маршрут готов.';
+  } catch { /* The placeholder remains visible. */ }
+})();
+</script></body></html>
